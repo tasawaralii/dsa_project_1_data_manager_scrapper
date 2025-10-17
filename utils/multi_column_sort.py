@@ -1,7 +1,10 @@
-from algorithms.sorting import bubbleSort
+from algorithms.sorting import bubbleSort,selectionSort,insertionSort,mergeSort
 
 SORTING_ALGORITHMS = {
-    "bubble": bubbleSort
+    "bubble": bubbleSort,
+    "selection": selectionSort,
+    "insertion": insertionSort,
+    "merge": mergeSort
 }
 
 def multi_column_sort(data, keys, algorithm="merge"):
