@@ -17,9 +17,12 @@ def bubbleSort(data,key,start=0,end=None, reverse=False):
             break
     return arr
 
-def compare(a,b,reverse):
-    return (a > b and not reverse) or (a < b and reverse)
-    
+def compare(a, b, reverse=False, include_equal=False):
+    if include_equal:
+        return (a >= b and not reverse) or (a <= b and reverse)
+    else:
+        return (a > b and not reverse) or (a < b and reverse)
+
 @timeit
 def selectionSort(data,key,start=0,end=None,reverse=False):
     if end is None:
@@ -67,7 +70,7 @@ def mergeSort(data,key,start=0,end=None,reverse=False):
         k = left
         
         while i < n1 and j < n2:
-            if compare(r[j][key],l[i][key],reverse):
+            if compare(r[j][key],l[i][key],reverse, include_equal=True):
                 arr[k] = l[i]
                 i += 1
             else:
@@ -106,39 +109,26 @@ def mergeSort(data,key,start=0,end=None,reverse=False):
 
 @timeit
 def quickSort(data, key, start=0, end=None, reverse=False):
-    def partition(arr, key, low, high, reverse):
-        pivot = arr[low]
-        i = low - 1
-        j = high + 1
-
-        while True:
-            # Move i to the right
-            while True:
-                i += 1
-                if not compare(pivot[key],arr[i][key],reverse):
-                    break
-
-            # Move j to the left
-            while True:
-                j -= 1
-                if not compare(arr[j][key],pivot[key], reverse):
-                    break
-
-            if i >= j:
-                return j
-
-            arr[i], arr[j] = arr[j], arr[i]
-
-    def sort(arr, key, low, high, reverse):
-        if low < high:
-            p = partition(arr, key, low, high, reverse)
-            sort(arr, key, low, p, reverse)
-            sort(arr, key, p + 1, high, reverse)
-
     if end is None:
         end = len(data) - 1
 
-    sort(data, key, start, end, reverse)
+    def partition(arr, low, high):
+        pivot = arr[high][key]
+        i = low - 1
+        for j in range(low, high):
+            if compare(pivot, arr[j][key], reverse, include_equal=True):
+                i += 1
+                arr[i], arr[j] = arr[j], arr[i]
+        arr[i + 1], arr[high] = arr[high], arr[i + 1]
+        return i + 1
+
+    def sort(arr, low, high):
+        if low < high:
+            pi = partition(arr, low, high)
+            sort(arr, low, pi - 1)
+            sort(arr, pi + 1, high)
+
+    sort(data, start, end)
     return data
 
 @timeit
