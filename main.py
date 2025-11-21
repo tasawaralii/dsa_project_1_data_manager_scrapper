@@ -483,8 +483,8 @@ class MainWindow(QMainWindow):
             return
         self.btnSaveCsv.setEnabled(False)
 
-        start = int(self.scrapStartFrom.text() or 0)
-        limit = int(self.entitiesToScrap.text() or 500)
+        start = int(self.scrapStartFrom.text() or 5)
+        limit = int(self.entitiesToScrap.text() or 10000)
 
         self.txtScrapLog.append(f"🚀 Starting scrape from {url} (Start Page={start}, Limit={limit})")
 
@@ -540,12 +540,6 @@ class MainWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    
-    # try:
-    #     with open('ui/style.qss', 'r') as f:
-    #         app.setStyleSheet(f.read())
-    # except FileNotFoundError:
-    #     print("Warning: style.qss not found, using default styling")
     
     window = MainWindow()
     window.show()

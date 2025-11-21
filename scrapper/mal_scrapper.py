@@ -28,15 +28,16 @@ class ScraperWorker(QThread):
     log = pyqtSignal(str)
     finished = pyqtSignal(str)
 
-    def __init__(self, start_page=0, limit=500, parent=None):
+    def __init__(self, start_page=1, limit=500, parent=None):
         super().__init__(parent)
         self.start_page = start_page
+        print("Start page",self.start_page)
         self.limit = limit
         self.is_paused = False
         self.is_stopped = False
         
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M")
-        self.csv_path = f"data/mal/scraped_{self.start_page}-{self.start_page + (self.limit//50)}_{timestamp}.csv"
+        self.csv_path = f"data/mal/scraped_page_{self.start_page}-{self.start_page + (self.limit//50)}_{timestamp}.csv"
         os.makedirs(os.path.dirname(self.csv_path), exist_ok=True)
         
     def write_csv_row(self, rows):
@@ -64,8 +65,9 @@ class ScraperWorker(QThread):
         history["status"] = "running"
         save_history(history)
         
-        start_limit = self.start_page * 50
-        end_limit = self.start_page * 50 + total_pages * 50
+        start_limit = (self.start_page - 1) * 50
+        print(start_limit)
+        end_limit = start_limit + total_pages * 50
 
         for offset in range(start_limit, end_limit, 50):
             if self.is_stopped:
@@ -75,7 +77,8 @@ class ScraperWorker(QThread):
             while self.is_paused:
                 self.msleep(200)
 
-            page = offset // 50 + 1
+            page = (offset // 50) + 1
+            print(page)
             html_path = f"data/mal/html/page_{page}.html"
             headers = {"User-Agent": random.choice(USER_AGENTS)}
             self.log.emit(f"Scraping page {page} | {page-self.start_page}/{total_pages}...")
@@ -135,7 +138,7 @@ class ScraperWorker(QThread):
             except Exception as e:
                 self.log.emit(f"❌ Error on page {page}: {e}")
 
-            self.progress.emit(page-self.start_page, total_pages)
+            self.progress.emit(page-self.start_page+1, total_pages)
             time.sleep(random.uniform(1.0, 2.5))
 
         history["status"] = "completed"
